@@ -55,7 +55,7 @@ func (m *MessageServerHello) Marshal() ([]byte, error) {
 	}
 
 	out := make([]byte, 0, messageServerHelloVariableWidthStart+1+len(m.SessionID)+2+1+len(extensions))
-	out = append(out, m.Version.Major, m.Version.Minor)
+	out = append(out, m.Version.Major(), m.Version.Minor())
 
 	rand := m.Random.MarshalFixed()
 	out = append(out, rand[:]...)
@@ -77,8 +77,7 @@ func (m *MessageServerHello) Unmarshal(data []byte) error { //nolint:cyclop
 		return dtlserrors.ErrBufferTooSmall
 	}
 
-	m.Version.Major = data[0]
-	m.Version.Minor = data[1]
+	m.Version = protocol.VersionFromBytes(data[0], data[1])
 
 	var random [RandomLength]byte
 	copy(random[:], data[2:])

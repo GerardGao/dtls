@@ -64,7 +64,7 @@ func (m *MessageClientHello) Marshal() ([]byte, error) {
 		handshakeMessageClientHelloVariableWidthStart+1+len(m.SessionID)+1+
 			len(m.Cookie)+len(encodedCipherSuiteIDs)+len(encodedCompressionMethods)+len(extensions),
 	)
-	out = append(out, m.Version.Major, m.Version.Minor)
+	out = append(out, m.Version.Major(), m.Version.Minor())
 
 	rand := m.Random.MarshalFixed()
 	out = append(out, rand[:]...)
@@ -86,8 +86,7 @@ func (m *MessageClientHello) Unmarshal(data []byte) error { //nolint:cyclop
 		return dtlserrors.ErrBufferTooSmall
 	}
 
-	m.Version.Major = data[0]
-	m.Version.Minor = data[1]
+	m.Version = protocol.VersionFromBytes(data[0], data[1])
 
 	var random [RandomLength]byte
 	copy(random[:], data[2:])
